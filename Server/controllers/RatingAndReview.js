@@ -70,7 +70,7 @@ exports.createRating = async (req, res) => {
 exports.getAverageRating = async (req, res) => {
     try {
             //get course ID
-            const courseId = req.body.courseId;
+            const courseId = req.body.courseId || req.query.courseId;
             //calculate avg rating
 
             const result = await RatingAndReview.aggregate([

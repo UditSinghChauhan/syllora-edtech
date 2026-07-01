@@ -1,7 +1,6 @@
 // Importing required modules
 const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv");
-const User = require("../models/User");
 // Configuring dotenv to load environment variables from .env file
 dotenv.config();
 
@@ -43,11 +42,12 @@ exports.auth = async (req, res, next) => {
 		});
 	}
 };
+
+// Role checks use the JWT payload (req.user.accountType) directly instead of
+// querying the database, since accountType is already embedded in the token.
 exports.isStudent = async (req, res, next) => {
 	try {
-		const userDetails = await User.findOne({ email: req.user.email });
-
-		if (userDetails.accountType !== "Student") {
+		if (req.user.accountType !== "Student") {
 			return res.status(401).json({
 				success: false,
 				message: "This is a Protected Route for Students",
@@ -62,9 +62,7 @@ exports.isStudent = async (req, res, next) => {
 };
 exports.isAdmin = async (req, res, next) => {
 	try {
-		const userDetails = await User.findOne({ email: req.user.email });
-
-		if (userDetails.accountType !== "Admin") {
+		if (req.user.accountType !== "Admin") {
 			return res.status(401).json({
 				success: false,
 				message: "This is a Protected Route for Admin",
@@ -79,9 +77,7 @@ exports.isAdmin = async (req, res, next) => {
 };
 exports.isInstructor = async (req, res, next) => {
 	try {
-		const userDetails = await User.findOne({ email: req.user.email });
-
-		if (userDetails.accountType !== "Instructor") {
+		if (req.user.accountType !== "Instructor") {
 			return res.status(401).json({
 				success: false,
 				message: "This is a Protected Route for Instructor",

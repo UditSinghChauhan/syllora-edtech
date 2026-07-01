@@ -37,11 +37,28 @@ exports.signup = async (req, res) => {
       })
     }
 
+    // Only "Student" and "Instructor" are allowed; block privilege escalation
+    const allowedAccountTypes = ["Student", "Instructor"]
+    if (!allowedAccountTypes.includes(accountType)) {
+      return res.status(403).json({
+        success: false,
+        message: "Invalid account type",
+      })
+    }
+
     if (password !== confirmPassword) {
       return res.status(400).json({
         success: false,
         message:
           "Password and Confirm Password do not match. Please try again.",
+      })
+    }
+
+    // Password strength validation
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long",
       })
     }
 
@@ -82,6 +99,9 @@ exports.signup = async (req, res) => {
       additionalDetails: profileDetails._id,
       image: `https://api.dicebear.com/5.x/initials/svg?seed=${firstName} ${lastName}`,
     })
+
+    // Don't return password hash in the response
+    user.password = undefined
 
     return res.status(200).json({
       success: true,
@@ -133,7 +153,7 @@ exports.login = async (req, res) => {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "24h",
+        expiresIn: "72h",
       }
     )
 
@@ -143,6 +163,8 @@ exports.login = async (req, res) => {
     const options = {
       expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
     }
 
     return res.cookie("token", token, options).status(200).json({
@@ -179,6 +201,9 @@ exports.sendotp = async (req, res) => {
       specialChars: false,
     })
 
+    // NOTE: OTP uniqueness is checked by re-generating if a collision is found.
+    // With 6-digit numeric OTPs and TTL-based expiry, collisions are rare but
+    // this loop provides an extra safety net.
     let result = await OTP.findOne({ otp })
     while (result) {
       otp = otpGenerator.generate(6, {

@@ -1,7 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // This hook detects clicks outside of the specified component and calls the provided handler function.
 export default function useOnClickOutside(ref, handler) {
+  // Store the handler in a ref to avoid re-running the effect on every render
+  const handlerRef = useRef(handler);
+
+  useEffect(() => {
+    handlerRef.current = handler;
+  }, [handler]);
+
   useEffect(() => {
     // Define the listener function to be called on click/touch events
     const listener = (event) => {
@@ -10,17 +17,17 @@ export default function useOnClickOutside(ref, handler) {
         return;
       }
       // Otherwise, call the provided handler function
-      handler(event);
+      handlerRef.current(event);
     };
 
     // Add event listeners for mousedown and touchstart events on the document
     document.addEventListener("mousedown", listener);
     document.addEventListener("touchstart", listener);
 
-    // Cleanup function to remove the event listeners when the component unmounts or when the ref/handler dependencies change
+    // Cleanup function to remove the event listeners when the component unmounts
     return () => {
       document.removeEventListener("mousedown", listener);
       document.removeEventListener("touchstart", listener);
     };
-  }, [ref, handler]); // Only run this effect when the ref or handler function changes
+  }, [ref]); // Only re-run when the ref changes
 }

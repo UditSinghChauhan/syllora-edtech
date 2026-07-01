@@ -1,65 +1,7 @@
-const { Mongoose } = require("mongoose");
 const Category = require("../models/Category");
 function getRandomInt(max) {
     return Math.floor(Math.random() * max)
   }
-
-  
-// const Category = require("../models/Category");
-
-// //create Category hanlder function
-
-// exports.createCategory = async (req,res) => {
-//     try{
-//         //fetch data 
-//         const {name,description} = req.body;
-//         //validation
-//         if(!name||!description){
-//             return res.status(400).json({
-//                 success:false,
-//                 message:'All fields are required',
-//             })
-//         }
-
-//         //create entry in DB
-//         const categoryDetails = await Category.create({
-//             name:name,
-//             description:description,
-//         });
-//         console.log(categoryDetails);
-//         //return response
-
-//         return res.status(200).json({
-//             success:true,
-//             message:"Category created successfully",
-//         })
-//     }
-//     catch(error){
-//         return res.status(500).json({
-//             success:false,
-//             message:error.message,
-//         })
-//     }
-// };
-
-// //getAllCategories handler function
-
-// exports.showAllCategories = async (req,res) => {
-//     try{
-//         const allCategories = await Category.find({}, {name:true,description:true});
-//         res.status(200).json({
-//             success:true,
-//             message:"All Categories returned successfully",
-//             allTags,
-//         })
-//     }
-//     catch(error){
-//         return res.status(500).json({
-//             success:false,
-//             message:error.message,
-//         })
-//     }
-// };
 
 
 exports.createCategory = async (req, res) => {
@@ -80,7 +22,7 @@ exports.createCategory = async (req, res) => {
 		});
 	} catch (error) {
 		return res.status(500).json({
-			success: true,
+			success: false,
 			message: error.message,
 		});
 	}

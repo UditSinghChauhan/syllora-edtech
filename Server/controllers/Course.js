@@ -44,16 +44,16 @@ exports.createCourse = async (req, res) => {
     if (!status || status === undefined) {
       status = "Draft"
     }
-    const instructorDetails = await User.findById(userId, {
-      accountType: "Instructor",
-    })
+    const instructorDetails = await User.findById(userId)
 
-    if (!instructorDetails) {
+    if (!instructorDetails || instructorDetails.accountType !== "Instructor") {
       return res.status(404).json({
         success: false,
         message: "Instructor Details Not Found",
       })
     }
+
+
 
     const categoryDetails = await Category.findById(category)
     if (!categoryDetails) {
@@ -139,11 +139,20 @@ exports.editCourse = async (req, res) => {
       course.thumbnail = thumbnailImage.secure_url
     }
 
-    for (const key in updates) {
-      if (Object.prototype.hasOwnProperty.call(updates, key)) {
-        if (key === "courseId") {
-          continue
-        }
+    // Whitelist of allowed fields to prevent mass assignment
+    const allowedFields = [
+      "courseName",
+      "courseDescription",
+      "whatYouWillLearn",
+      "price",
+      "tag",
+      "category",
+      "instructions",
+      "status",
+      "thumbnail",
+    ]
+    for (const key of allowedFields) {
+      if (updates[key] !== undefined) {
         if (key === "tag" || key === "instructions") {
           course[key] = JSON.parse(updates[key])
         } else {
@@ -209,7 +218,7 @@ exports.getAllCourses = async (req, res) => {
     })
   } catch (error) {
     console.error(error)
-    return res.status(404).json({
+    return res.status(500).json({
       success: false,
       message: `Can't Fetch Course Data`,
       error: error.message,
@@ -386,7 +395,15 @@ exports.deleteCourse = async (req, res) => {
       return res.status(404).json({ message: "Course not found" })
     }
 
-    const studentsEnrolled = course.studentsEnroled
+    // Ownership check: only the course instructor can delete
+    if (course.instructor.toString() !== req.user.id) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to delete this course",
+      })
+    }
+
+    const studentsEnrolled = course.studentsEnrolled
     for (const studentId of studentsEnrolled) {
       await User.findByIdAndUpdate(studentId, {
         $pull: { courses: courseId },

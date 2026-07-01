@@ -303,9 +303,26 @@ syllora-edtech/
 npm test -- --watchAll=false
 ```
 
-Current coverage: **2 test suites, 5 tests passing**
-- `src/utils/utils.test.js` — `GetAvgRating`, `formattedDate` utility functions
-- `src/services/apis.test.js` — API endpoint URL construction with env vars
+Current coverage: **2 test suites, 20+ tests passing**
+
+| Test File | What It Covers |
+|-----------|----------------|
+| `src/utils/utils.test.js` | `GetAvgRating` (empty, null, undefined, single, multiple, rounding), `formattedDate` (ISO strings, Date objects), `ACCOUNT_TYPE` and `COURSE_STATUS` constants |
+| `src/services/apis.test.js` | All API endpoint groups (auth, profile, payments, courses, ratings, categories, catalog, contact, settings) — verifies correct URL construction from `REACT_APP_BACKEND_URL` |
+
+Tests run automatically in CI on every push and pull request to `main`.
+
+---
+
+## Security Practices
+
+- **JWT authentication** with HTTP-only cookies and Authorization headers
+- **Bcrypt password hashing** for all user passwords
+- **Role-based access control** — Student, Instructor, and Admin guards on protected routes
+- **HMAC-SHA256 signature verification** on Razorpay payment callbacks
+- **OTP-based email verification** on signup to prevent spam accounts
+- **Environment variable separation** — all secrets stored in `.env` files excluded from version control via `.gitignore`
+- **Input validation** on API endpoints to prevent malformed data
 
 ---
 

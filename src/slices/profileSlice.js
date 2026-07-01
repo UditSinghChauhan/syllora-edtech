@@ -1,7 +1,16 @@
 import {createSlice} from "@reduxjs/toolkit"
 
+function getStoredUser() {
+    try {
+        const raw = localStorage.getItem("user");
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
 const initialState = {
-    user: localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null,
+    user: getStoredUser(),
     loading: false,
 };
 

@@ -9,29 +9,25 @@ const { convertSecondsToDuration } = require("../utils/secToDuration")
 
 exports.updateProfile = async (req, res) => {
   try {
-    const {
-      firstName = "",
-      lastName = "",
-      dateOfBirth = "",
-      about = "",
-      contactNumber = "",
-      gender = "",
-    } = req.body
+    const { firstName, lastName, dateOfBirth, about, contactNumber, gender } = req.body
     const id = req.user.id
 
     const userDetails = await User.findById(id)
     const profile = await Profile.findById(userDetails.additionalDetails)
 
-    const user = await User.findByIdAndUpdate(id, {
-      firstName,
-      lastName,
-    })
-    await user.save()
+    // Only update user fields that are explicitly provided
+    const userUpdate = {}
+    if (firstName !== undefined && firstName !== null) userUpdate.firstName = firstName
+    if (lastName !== undefined && lastName !== null) userUpdate.lastName = lastName
+    if (Object.keys(userUpdate).length > 0) {
+      await User.findByIdAndUpdate(id, userUpdate)
+    }
 
-    profile.dateOfBirth = dateOfBirth
-    profile.about = about
-    profile.contactNumber = contactNumber
-    profile.gender = gender
+    // Only update profile fields that are explicitly provided
+    if (dateOfBirth !== undefined && dateOfBirth !== null) profile.dateOfBirth = dateOfBirth
+    if (about !== undefined && about !== null) profile.about = about
+    if (contactNumber !== undefined && contactNumber !== null) profile.contactNumber = contactNumber
+    if (gender !== undefined && gender !== null) profile.gender = gender
 
     await profile.save()
 
@@ -74,11 +70,11 @@ exports.deleteAccount = async (req, res) => {
       )
     }
     await User.findByIdAndDelete({ _id: id })
+    await CourseProgress.deleteMany({ userId: id })
     res.status(200).json({
       success: true,
       message: "User deleted successfully",
     })
-    await CourseProgress.deleteMany({ userId: id })
   } catch (error) {
     console.error(error)
     res
@@ -151,11 +147,11 @@ exports.getEnrolledCourses = async (req, res) => {
       })
       .exec()
     userDetails = userDetails.toObject()
-    var SubsectionLength = 0
-    for (var i = 0; i < userDetails.courses.length; i++) {
+    let SubsectionLength = 0
+    for (let i = 0; i < userDetails.courses.length; i++) {
       let totalDurationInSeconds = 0
       SubsectionLength = 0
-      for (var j = 0; j < userDetails.courses[i].courseContent.length; j++) {
+      for (let j = 0; j < userDetails.courses[i].courseContent.length; j++) {
         totalDurationInSeconds += userDetails.courses[i].courseContent[
           j
         ].subSection.reduce((acc, curr) => acc + parseInt(curr.timeDuration), 0)

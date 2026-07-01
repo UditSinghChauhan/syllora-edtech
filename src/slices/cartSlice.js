@@ -1,16 +1,36 @@
 import { createSlice } from "@reduxjs/toolkit"
-import { toast } from "react-hot-toast"
+
+function getStoredCart() {
+  try {
+    const raw = localStorage.getItem("cart");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function getStoredTotal() {
+  try {
+    const raw = localStorage.getItem("total");
+    return raw ? JSON.parse(raw) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getStoredTotalItems() {
+  try {
+    const raw = localStorage.getItem("totalItems");
+    return raw ? JSON.parse(raw) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 const initialState = {
-  cart: localStorage.getItem("cart")
-    ? JSON.parse(localStorage.getItem("cart"))
-    : [],
-  total: localStorage.getItem("total")
-    ? JSON.parse(localStorage.getItem("total"))
-    : 0,
-  totalItems: localStorage.getItem("totalItems")
-    ? JSON.parse(localStorage.getItem("totalItems"))
-    : 0,
+  cart: getStoredCart(),
+  total: getStoredTotal(),
+  totalItems: getStoredTotalItems(),
 }
 
 const cartSlice = createSlice({
@@ -23,7 +43,6 @@ const cartSlice = createSlice({
 
       if (index >= 0) {
         // If the course is already in the cart, do not modify the quantity
-        toast.error("Course already in cart")
         return
       }
       // If the course is not in the cart, add it to the cart
@@ -35,8 +54,6 @@ const cartSlice = createSlice({
       localStorage.setItem("cart", JSON.stringify(state.cart))
       localStorage.setItem("total", JSON.stringify(state.total))
       localStorage.setItem("totalItems", JSON.stringify(state.totalItems))
-      // show toast
-      toast.success("Course added to cart")
     },
     removeFromCart: (state, action) => {
       const courseId = action.payload
@@ -51,8 +68,6 @@ const cartSlice = createSlice({
         localStorage.setItem("cart", JSON.stringify(state.cart))
         localStorage.setItem("total", JSON.stringify(state.total))
         localStorage.setItem("totalItems", JSON.stringify(state.totalItems))
-        // show toast
-        toast.success("Course removed from cart")
       }
     },
     resetCart: (state) => {

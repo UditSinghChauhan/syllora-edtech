@@ -31,17 +31,16 @@ const VideoDetails = () => {
       if (!courseId && !sectionId && !subSectionId) {
         navigate(`/dashboard/enrolled-courses`)
       } else {
-        // console.log("courseSectionData", courseSectionData)
         const filteredData = courseSectionData.filter(
           (course) => course._id === sectionId
         )
-        // console.log("filteredData", filteredData)
         const filteredVideoData = filteredData?.[0]?.subSection.filter(
           (data) => data._id === subSectionId
         )
-        // console.log("filteredVideoData", filteredVideoData)
-        setVideoData(filteredVideoData[0])
-        setPreviewSource(courseEntireData.thumbnail)
+        if (filteredVideoData && filteredVideoData.length > 0) {
+          setVideoData(filteredVideoData[0])
+        }
+        setPreviewSource(courseEntireData?.thumbnail)
         setVideoEnded(false)
       }
     })()
@@ -66,8 +65,6 @@ const VideoDetails = () => {
 
   // go to the next video
   const goToNextVideo = () => {
-    // console.log(courseSectionData)
-
     const currentSectionIndx = courseSectionData.findIndex(
       (data) => data._id === sectionId
     )
@@ -79,25 +76,19 @@ const VideoDetails = () => {
       currentSectionIndx
     ].subSection.findIndex((data) => data._id === subSectionId)
 
-    // console.log("no of subsections", noOfSubsections)
-
     if (currentSubSectionIndx !== noOfSubsections - 1) {
-      //same section ki next video me jao 
       const nextSubSectionId =
         courseSectionData[currentSectionIndx].subSection[
           currentSubSectionIndx + 1
         ]._id
-      //next video par jao
       navigate(
         `/view-course/${courseId}/section/${sectionId}/sub-section/${nextSubSectionId}`
       )
     } else {
-      //different section ki first video 
       const nextSectionId = courseSectionData[currentSectionIndx + 1]._id
       const nextSubSectionId =
         courseSectionData[currentSectionIndx + 1].subSection[0]._id
 
-        // iss video par jao
       navigate(
         `/view-course/${courseId}/section/${nextSectionId}/sub-section/${nextSubSectionId}`
       )
@@ -129,8 +120,6 @@ const VideoDetails = () => {
 
   // go to the previous video
   const goToPrevVideo = () => {
-    // console.log(courseSectionData)
-
     const currentSectionIndx = courseSectionData.findIndex(
       (data) => data._id === sectionId
     )
@@ -140,17 +129,14 @@ const VideoDetails = () => {
     ].subSection.findIndex((data) => data._id === subSectionId)
 
     if (currentSubSectionIndx !== 0) {
-      //same section , prev video
       const prevSubSectionId =
         courseSectionData[currentSectionIndx].subSection[
           currentSubSectionIndx - 1
         ]._id
-        //iss video par chale jao
       navigate(
         `/view-course/${courseId}/section/${sectionId}/sub-section/${prevSubSectionId}`
       )
     } else {
-      //different section ,last video 
       const prevSectionId = courseSectionData[currentSectionIndx - 1]._id
       const prevSubSectionLength =
         courseSectionData[currentSectionIndx - 1].subSection.length
@@ -158,7 +144,6 @@ const VideoDetails = () => {
         courseSectionData[currentSectionIndx - 1].subSection[
           prevSubSectionLength - 1
         ]._id
-      //iss video par chale jao
       navigate(
         `/view-course/${courseId}/section/${prevSectionId}/sub-section/${prevSubSectionId}`
       )
@@ -172,7 +157,6 @@ const VideoDetails = () => {
       token
     )
     if (res) {
-      //state update
       dispatch(updateCompletedLectures(subSectionId))
     }
     setLoading(false)
@@ -256,4 +240,3 @@ const VideoDetails = () => {
 }
 
 export default VideoDetails
-// video

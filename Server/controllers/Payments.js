@@ -35,8 +35,7 @@ exports.capturePayment = async (req, res) => {
       }
 
       // Check if the user is already enrolled in the course
-      const uid = new mongoose.Types.ObjectId(userId)
-      if (course.studentsEnrolled.includes(uid)) {
+      if (course.studentsEnrolled.some((id) => id.toString() === userId)) {
         return res
           .status(200)
           .json({ success: false, message: "Student is already Enrolled" })
@@ -54,7 +53,7 @@ exports.capturePayment = async (req, res) => {
   const options = {
     amount: total_amount * 100,
     currency: "INR",
-    receipt: Math.random(Date.now()).toString(),
+    receipt: crypto.randomUUID(),
   }
 
   try {
@@ -99,9 +98,10 @@ exports.verifyPayment = async (req, res) => {
     .digest("hex")
 
   if (expectedSignature === razorpay_signature) {
-    //enroll the student in the course 
+    //enroll the student in the course
     await enrollStudents(courses, userId, res)
-    return res.status(200).json({ success: true, message: "Payment Verified" })
+    // enrollStudents sends the response; do not send another one here
+    return
   } //payment authorised
 
   return res.status(200).json({ success: false, message: "Payment Failed" })

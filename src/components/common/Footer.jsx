@@ -47,10 +47,10 @@ const Footer = () => {
                 })}
               </div>
               <div className="flex gap-3 text-lg">
-                <FaFacebook />
-                <FaGoogle />
-                <FaTwitter />
-                <FaYoutube />
+                <a href="#" aria-label="Facebook"><FaFacebook /></a>
+                <a href="#" aria-label="Google"><FaGoogle /></a>
+                <a href="#" aria-label="Twitter"><FaTwitter /></a>
+                <a href="#" aria-label="YouTube"><FaYoutube /></a>
               </div>
               <div></div>
             </div>

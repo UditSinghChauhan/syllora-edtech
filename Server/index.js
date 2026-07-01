@@ -1,6 +1,10 @@
 const express = require("express");
 const app = express();
 
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const mongoSanitize = require("express-mongo-sanitize");
+
 const userRoutes = require("./routes/User");
 const profileRoutes = require("./routes/Profile");
 const paymentRoutes = require("./routes/Payments");
@@ -20,7 +24,12 @@ const PORT = process.env.PORT || 4000;
 database.connect();
 cloudinaryConnect();
 
-app.use(express.json());
+// Security headers
+app.use(helmet());
+
+app.use(express.json({ limit: "10mb" }));
+// Sanitize user data to prevent NoSQL injection attacks
+app.use(mongoSanitize());
 app.use(cookieParser());
 app.use(
 	cors({
@@ -32,10 +41,20 @@ app.use(
 	fileUpload({
 		useTempFiles: true,
 		tempFileDir: "/tmp",
+		limits: { fileSize: 50 * 1024 * 1024 },
 	})
 );
 
-app.use("/api/v1/auth", userRoutes);
+// Rate limiting for auth routes (100 requests per 15 minutes)
+const authLimiter = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	max: 100,
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: { success: false, message: "Too many requests, please try again later." },
+});
+
+app.use("/api/v1/auth", authLimiter, userRoutes);
 app.use("/api/v1/profile", profileRoutes);
 app.use("/api/v1/course", courseRoutes);
 app.use("/api/v1/payment", paymentRoutes);
