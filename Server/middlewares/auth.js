@@ -9,10 +9,10 @@ dotenv.config();
 exports.auth = async (req, res, next) => {
 	try {
 		const authHeader = req.header("Authorization");
-		// Extracting JWT from request cookies, body or header
+		// Extracting JWT from request cookies or Authorization header only —
+		// never from the request body, so body-logging middleware/APM never sees the token.
 		const token =
 			req.cookies?.token ||
-			req.body?.token ||
 			authHeader?.replace(/^Bearer\s+/i, "");
 
 		// If JWT is missing, return 401 Unauthorized response
