@@ -147,7 +147,7 @@ cd syllora-edtech
 npm install
 
 # Install backend dependencies
-cd server && npm install && cd ..
+cd Server && npm install && cd ..
 ```
 
 ### 3. Configure environment variables
@@ -157,7 +157,7 @@ cd server && npm install && cd ..
 REACT_APP_BACKEND_URL=http://localhost:4000/api/v1
 ```
 
-**`server/.env`** (backend — see `server/.env.example` for all variables):
+**`Server/.env`** (backend — see `Server/.env.example` for all variables):
 ```env
 MONGODB_URL=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_min_32_chars
@@ -189,7 +189,7 @@ npm run dev
 npm start
 
 # Backend only (port 4000)
-cd server && npm run dev
+cd Server && npm run dev
 ```
 
 The frontend will be available at `http://localhost:3000` and the API at `http://localhost:4000/api/v1`.
@@ -280,7 +280,7 @@ syllora-edtech/
 │   ├── slices/                # Redux Toolkit slices (auth, cart, course, profile)
 │   ├── utils/                 # Utility functions and constants
 │   └── App.js                 # Root component with route definitions
-├── server/
+├── Server/
 │   ├── config/                # Database, Cloudinary, Razorpay setup
 │   ├── controllers/           # Route handler logic per domain
 │   ├── middlewares/           # JWT auth and role guard middleware
