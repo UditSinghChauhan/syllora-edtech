@@ -7,6 +7,9 @@ const { uploadImageToCloudinary } = require("../utils/imageUploader")
 const mongoose = require("mongoose")
 const { convertSecondsToDuration } = require("../utils/secToDuration")
 
+// Credential fields must never reach a client response.
+const SAFE_USER_FIELDS = "-password -token -resetPasswordExpires"
+
 exports.updateProfile = async (req, res) => {
   try {
     const { firstName, lastName, dateOfBirth, about, contactNumber, gender } = req.body
@@ -32,6 +35,7 @@ exports.updateProfile = async (req, res) => {
     await profile.save()
 
     const updatedUserDetails = await User.findById(id)
+      .select(SAFE_USER_FIELDS)
       .populate("additionalDetails")
       .exec()
 
@@ -87,6 +91,7 @@ exports.getAllUserDetails = async (req, res) => {
   try {
     const id = req.user.id
     const userDetails = await User.findById(id)
+      .select(SAFE_USER_FIELDS)
       .populate("additionalDetails")
       .exec()
     res.status(200).json({
@@ -116,7 +121,7 @@ exports.updateDisplayPicture = async (req, res) => {
       { _id: userId },
       { image: image.secure_url },
       { new: true }
-    )
+    ).select(SAFE_USER_FIELDS)
     res.send({
       success: true,
       message: `Image Updated successfully`,

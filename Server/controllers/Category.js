@@ -1,4 +1,7 @@
 const Category = require("../models/Category");
+
+// getCategoryPageDetails is a public route; instructor credentials must not leak.
+const SAFE_INSTRUCTOR_FIELDS = "-password -token -resetPasswordExpires"
 function getRandomInt(max) {
     return Math.floor(Math.random() * max)
   }
@@ -55,7 +58,7 @@ exports.categoryPageDetails = async (req, res) => {
         match: { status: "Published" },
         populate: [
           { path: "ratingAndReviews" },
-          { path: "instructor" },
+          { path: "instructor", select: SAFE_INSTRUCTOR_FIELDS },
         ],
       })
       .exec()
@@ -75,6 +78,7 @@ exports.categoryPageDetails = async (req, res) => {
         match: { status: "Published" },
         populate: {
           path: "instructor",
+          select: SAFE_INSTRUCTOR_FIELDS,
         },
       })
       .exec()
@@ -90,6 +94,7 @@ exports.categoryPageDetails = async (req, res) => {
         match: { status: "Published" },
         populate: {
           path: "instructor",
+          select: SAFE_INSTRUCTOR_FIELDS,
         },
       })
       .exec()
