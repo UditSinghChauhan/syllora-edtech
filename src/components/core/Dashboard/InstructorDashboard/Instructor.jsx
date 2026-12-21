@@ -13,17 +13,23 @@ export default function Instructor() {
     const [courses, setCourses] = useState([])
   
     useEffect(() => {
+      if (!token) return
+      let cancelled = false
       ;(async () => {
         setLoading(true)
         const instructorApiData = await getInstructorData(token)
         const result = await fetchInstructorCourses(token)
+        if (cancelled) return
         if (instructorApiData?.length) setInstructorData(instructorApiData)
         if (result) {
           setCourses(result)
         }
         setLoading(false)
       })()
-    }, [])
+      return () => {
+        cancelled = true
+      }
+    }, [token])
   
     const totalAmount = instructorData?.reduce(
       (acc, curr) => acc + curr.totalAmountGenerated,

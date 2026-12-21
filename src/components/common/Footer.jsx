@@ -46,11 +46,12 @@ const Footer = () => {
                   );
                 })}
               </div>
-              <div className="flex gap-3 text-lg">
-                <a href="#" aria-label="Facebook"><FaFacebook /></a>
-                <a href="#" aria-label="Google"><FaGoogle /></a>
-                <a href="#" aria-label="Twitter"><FaTwitter /></a>
-                <a href="#" aria-label="YouTube"><FaYoutube /></a>
+              {/* Decorative until real profile URLs exist; links to "#" went nowhere. */}
+              <div className="flex gap-3 text-lg" aria-hidden="true">
+                <FaFacebook />
+                <FaGoogle />
+                <FaTwitter />
+                <FaYoutube />
               </div>
               <div></div>
             </div>

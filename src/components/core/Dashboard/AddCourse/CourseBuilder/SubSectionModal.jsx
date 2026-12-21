@@ -43,7 +43,9 @@ export default function SubSectionModal({
       setValue("lectureDesc", modalData.description)
       setValue("lectureVideo", modalData.videoUrl)
     }
-  }, [])
+    // Primitive deps: re-seed only when a different lecture is opened, never on
+    // a parent re-render, so in-progress edits are not overwritten.
+  }, [view, edit, modalData.title, modalData.description, modalData.videoUrl, setValue])
 
   // detect whether form is updated or not
   const isFormUpdated = () => {
