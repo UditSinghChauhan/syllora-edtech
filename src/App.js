@@ -5,7 +5,6 @@ import Navbar from "./components/common/Navbar"
 import OpenRoute from "./components/core/Auth/OpenRoute"
 import PrivateRoute from "./components/core/Auth/PrivateRoute";
 import ErrorBoundary from "./components/common/ErrorBoundary";
-import { useSelector } from "react-redux";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
